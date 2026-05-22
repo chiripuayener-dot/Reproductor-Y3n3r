@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Y3N3R-Ver</title>
+    <!-- Cargamos Supabase desde el CDN oficial verificado -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { background: #000; color: white; font-family: sans-serif; margin: 0; overflow-x: hidden; }
+        header { padding: 20px; text-align: center; background: #e50914; font-size: 28px; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+        
+        .categorias { display: flex; justify-content: center; gap: 15px; padding: 15px; background: #111; position: sticky; top: 0; z-index: 10; }
+        .btn-cat { padding: 10px 20px; color: white; border: 2px solid #e50914; border-radius: 25px; cursor: pointer; font-weight: bold; }
+
+        .lista { padding: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px; }
+        .card { background: #1c1c1c; padding: 15px; border-radius: 12px; text-align: center; border: 1px solid #333; cursor: pointer; }
+
+        /* REPRODUCTOR FULL PRO */
+        #reproductor-full { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: black; z-index: 1000; }
+        .header-player { padding: 15px; background: #e50914; text-align: center; font-size: 20px; font-weight: bold; }
+        video { width: 100%; height: 60%; background: #000; margin-top: 10px; }
+        
+        .controles-pro { padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+        .btn-pro { width: 85%; padding: 15px; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+        .btn-descarga { background: #008000; color: white; }
+        .btn-compartir { background: #0056b3; color: white; }
+        .btn-salir { background: #fff; color: #000; }
+    </style>
+</head>
+<body>
+
+    <header>Y3N3R-Ver</header>
+
+    <div class="categorias">
+        <div class="btn-cat" onclick="cargar('pelicula')">PELÍCULAS</div>
+        <div class="btn-cat" onclick="cargar('anime')">ANIME</div>
+        <div class="btn-cat" onclick="cargar('musica')">MÚSICA</div>
+    </div>
+
+    <div class="lista" id="lista-contenido">
+        <p style="text-align: center; grid-column: 1/-1;">Selecciona una categoría...</p>
+    </div>
+
+    <!-- PANTALLA DE REPRODUCCIÓN -->
+    <div id="reproductor-full">
+        <div class="header-player">Y3N3R-Ver - Reproduciendo</div>
+        <video id="video-player" controls></video>
+        
+        <div class="controles-pro">
+            <button class="btn-pro btn-descarga" id="btnDescarga">📥 DESCARGAR AHORA</button>
+            <button class="btn-pro btn-compartir" onclick="compartir()">🔗 COMPARTIR LINK</button>
+            <button class="btn-pro btn-salir" onclick="salirDeLaPagina()">❌ SALIR Y CERRAR</button>
+        </div>
+    </div>
+
+    <script>
+        const SB_URL = "https://qyysefpkivnunhmivbwt.supabase.co";
+        const SB_KEY = "sb_publishable_oOB7UqxZr34jkv3nsXfpRA_KAGNruAm";
+        const _supabase = supabase.createClient(SB_URL, SB_KEY);
+
+        async function cargar(cat) {
+            const container = document.getElementById('lista-contenido');
+            container.innerHTML = "Buscando...";
+            const { data, error } = await _supabase.from('contenido').select('*').eq('categoria', cat).order('created_at', { ascending: false });
+            
+            container.innerHTML = "";
+            if(data && data.length > 0) {
+                data.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'card';
+                    div.onclick = () => abrirReproductor(item.link_drive);
+                    div.innerHTML = `<h3>\({item.nombre}</h3><p>\){item.descripcion}</p>`;
+                    container.appendChild(div);
+                });
+            } else {
+                container.innerHTML = "<p>No hay contenido aquí todavía.</p>";
+            }
+        }
+
+        function abrirReproductor(link) {
+            const player = document.getElementById('video-player');
+            document.getElementById('reproductor-full').style.display = 'block';
+            
+            player.src = link;
+            player.play();
+
+            // Botón de descarga
+            document.getElementById('btnDescarga').onclick = () => { window.open(link, '_blank'); };
+            
+            // Bloqueo del botón atrás para que redirija a la página principal de Google
+            history.pushState(null, null, location.href);
+        }
+
+        window.onpopstate = function() {
+            salirDeLaPagina();
+        };
+
+        // Función para salir completamente y redirigir
+        function salirDeLaPagina() {
+            window.location.href = "https://www.google.com";
+        }
+
+        function compartir() {
+            const temp = document.createElement("input");
+            temp.value = window.location.href;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand("copy");
+            document.body.removeChild(temp);
+            alert("¡Link de Y3N3R-Ver copiado!");
+        }
+    </script>
+</body>
+</html>

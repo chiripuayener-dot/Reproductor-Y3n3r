@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Y3N3R-Ver Admin</title>
+    <!-- URL del CDN de Supabase obtenida de la documentación oficial -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { background: #1a1a1a; color: white; font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .form-admin { width: 90%; max-width: 400px; background: #333; padding: 25px; border-radius: 15px; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        h2 { text-align: center; color: #e50914; }
+        input, select, textarea { width: 100%; margin: 10px 0; padding: 12px; border-radius: 8px; border: none; box-sizing: border-box; }
+        button { width: 100%; padding: 15px; background: #e50914; color: white; border: none; cursor: pointer; font-weight: bold; border-radius: 8px; font-size: 16px; }
+        button:hover { background: #b20710; }
+    </style>
+</head>
+<body>
+    <div id="login" class="form-admin">
+        <h2>Y3N3R-Ver Admin</h2>
+        <input type="password" id="pass" placeholder="Ingresá la clave">
+        <button onclick="verificar()">ENTRAR AL PANEL</button>
+    </div>
+
+    <div id="panel" class="form-admin" style="display:none;">
+        <h2>Publicar Contenido</h2>
+        <input type="text" id="nombre" placeholder="Nombre de la Peli/Anime">
+        <textarea id="desc" placeholder="Cualidades (HD, Sub español, etc)"></textarea>
+        <input type="text" id="linkDrive" placeholder="Link de Google Drive">
+        <select id="categoria">
+            <option value="pelicula">🎬 Película</option>
+            <option value="anime">🏮 Anime</option>
+            <option value="musica">🎵 Música</option>
+        </select>
+        <button id="btnPublicar" onclick="publicar()">🚀 PUBLICAR EN Y3N3R-VER</button>
+    </div>
+
+    <script>
+        // Tus credenciales de Supabase
+        const SB_URL = "https://qyysefpkivnunhmivbwt.supabase.co";
+        const SB_KEY = "sb_publishable_oOB7UqxZr34jkv3nsXfpRA_KAGNruAm";
+        const _supabase = supabase.createClient(SB_URL, SB_KEY);
+
+        function verificar() {
+            if(document.getElementById('pass').value === "Y3N3R-VER-1020") {
+                document.getElementById('login').style.display = 'none';
+                document.getElementById('panel').style.display = 'block';
+            } else { alert("❌ Clave incorrecta"); }
+        }
+
+        async function publicar() {
+            const btn = document.getElementById('btnPublicar');
+            btn.disabled = true; btn.innerText = "Publicando...";
+            
+            const { error } = await _supabase.from('contenido').insert([{
+                nombre: document.getElementById('nombre').value,
+                descripcion: document.getElementById('desc').value,
+                link_drive: document.getElementById('linkDrive').value,
+                categoria: document.getElementById('categoria').value
+            }]);
+
+            if (error) { alert("Error: " + error.message); } 
+            else { 
+                alert("¡Publicado con éxito!");
+                document.getElementById('nombre').value = "";
+                document.getElementById('linkDrive').value = "";
+            }
+            btn.disabled = false; btn.innerText = "🚀 PUBLICAR EN Y3N3R-VER";
+        }
+    </script>
+</body>
+</html>
